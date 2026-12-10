@@ -138,7 +138,8 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const WORLDS={
   games:{title:'Games',accent:'#C28A1C',desc:'A place for playful worlds, little adventures, and stories you can step inside. Now in the works: The Flower Prince, where a boy with a blooming sword heals a city one rooftop at a time.',tags:['The Flower Prince','Experiences','Worlds'],link:{href:'/flowerprince/',text:'See The Flower Prince',same:true},status:'The Flower Prince: preview'},
-  music:{title:'Music',accent:'#B0303E',desc:'Music for other universes. Original compositions, atmosphere, and soundtracks for games, films, and the moments in between.',tags:['Original music','Licensing','Soundtracks'],link:{href:'/music/',text:'Open Starclyffe Music',same:true},status:'Now playing'},  data:{title:'Data Analysis',accent:'#2F5D8C',desc:'Find patterns, ask better questions, and turn complexity into clarity. Now open: Financial Planning, your business finances in one place. Send invoices in a minute, print real checks, upload a statement instead of typing, and always know where you stand. $20 a month, everything included.',tags:['Financial Planning','Invoices','Checks','Statements'],link:{href:'/financialplanning/',text:'Open Financial Planning',same:true},status:'Financial Planning is open'},
+  music:{title:'Music',accent:'#B0303E',desc:'Music for other universes. Original compositions, atmosphere, and soundtracks for games, films, and the moments in between.',tags:['Original music','Licensing','Soundtracks'],link:{href:'/music/',text:'Open Starclyffe Music',same:true},status:'Now playing'},
+  data:{title:'Data Analysis',accent:'#2F5D8C',desc:'Find patterns, ask better questions, and turn complexity into clarity. Now open: Financial Planning, your business finances in one place. Send invoices in a minute, print real checks, upload a statement instead of typing, and always know where you stand. $20 a month, everything included.',tags:['Financial Planning','Invoices','Checks','Statements'],link:{href:'/financialplanning/',text:'Open Financial Planning',same:true},status:'Financial Planning is open'},
   sparky:{title:'Sparky Chicken',accent:'#D20001',desc:'Private internet. Private chickens. A secure connection with exits in Dallas and Mexico City, so you can watch your chickens in peace.',tags:['Private VPN','Windows','macOS'],link:{href:'https://sparkychicken.starclyffe.com/',text:'Visit Sparky Chicken'},status:'Open beta'}
 };
 
@@ -164,6 +165,7 @@ function cutout(src,pad=40){
 
 /* ---------- engraved sphere ---------- */
 function engravedPlanet(kind){
+  if(kind==='music'){const R=230,S=Math.round(R*2.9);return {img:mk(S,S),R,S}} /* drawn live as a ball of star dust, see drawMusicGas() */
   const R=230, S=kind==='games'?Math.round(R*4.4):kind==='sparky'?Math.round(R*3.3):Math.round(R*2.9);
   const c=mk(S,S),x=c.getContext('2d'),cx=S/2,cy=S/2;
   const tilt=kind==='games'?0.42:kind==='music'?0.25:kind==='sparky'?0.3:0.35, roll=kind==='games'?-0.32:kind==='music'?0.18:kind==='sparky'?0.05:-0.12;
@@ -173,12 +175,12 @@ function engravedPlanet(kind){
     const y2=Y*ct-Z*st,z2=Y*st+Z*ct;const x3=X*cr-y2*sr,y3=X*sr+y2*cr;return [x3,-y3,z2]}
   const band=ph=>{
     if(kind==='games')return .5+.5*Math.sin(ph*11+Math.sin(ph*4)*1.6);
-    if(kind==='music')return fbm(ph*3+4,2.2)*1.1-.2;
+    if(kind==='music')return clamp((fbm(ph*4.2+4,2.2)-.42)*2.4,0,1);
     if(kind==='sparky')return .3+.3*Math.sin(ph*5+1);
     return .25+.25*Math.sin(ph*6)};
   const tone=(p,ph,th)=>{const lam=Math.max(0,p[0]*L[0]+p[1]*L[1]+p[2]*L[2]);
     let t=(1-lam)*.95+band(ph)*.32+(1-p[2])*.12;
-    if(kind==='music')t+=(fbm(th*1.6+9,ph*2.4)-.5)*.5;
+    if(kind==='music')t=t*.6+band(ph)*.25-.05;
     return clamp(t,0,1)};
   /* rings behind */
   const ring=(front)=>{ if(kind!=='games')return;
@@ -197,18 +199,27 @@ function engravedPlanet(kind){
   x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fillStyle='#FAFAF7';x.fill();x.clip();
   x.lineCap='round';x.strokeStyle=INK;
   /* latitude hatching with variable width */
-  const NL=74;
+  const NL=kind==='music'?80:74, NS=kind==='music'?420:180;
+  /* music: gas bands that flow and curl into swirls */
+  const VX=[[.42,.42,.3,4.2],[-.45,-.5,.28,-3.8],[.7,-.35,.18,2.6]];
+  const warp=(th,ph)=>{ph+=Math.sin(th*2.2+ph*3)*.07+Math.sin(th*5-ph*2)*.025;
+    for(const v of VX){const dx=th-v[0],dy=ph-v[1],d=Math.hypot(dx,dy),a=v[3]*Math.exp(-((d/v[2])**2));
+      if(a){const c=Math.cos(a),s=Math.sin(a);th=v[0]+dx*c-dy*s;ph=v[1]+dx*s+dy*c}}
+    return [th,clamp(ph,-1.57,1.57)]};
+  if(kind==='music')x.globalAlpha=.5;
   for(let k=1;k<NL;k++){const ph=-Math.PI/2+Math.PI*k/NL;let prev=null;
-    for(let i=0;i<=180;i++){const th=-Math.PI+Math.PI*2*i/180;const p=pr(th,ph);
+    if(kind==='music')x.setLineDash(band(ph)<.35?[1.2,3]:[5,2.5]);
+    for(let i=0;i<=NS;i++){const th=-Math.PI+Math.PI*2*i/NS;const wq=kind==='music'?warp(th,ph):[th,ph];const p=pr(wq[0],wq[1]);
       if(p[2]<=0){prev=null;continue}
       const q=[cx+p[0]*R,cy+p[1]*R];
-      if(prev){const t=tone(p,ph,th),w=t*2.7-.15;if(w>.3){x.lineWidth=w;x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke()}}
+      if(prev){const t=tone(p,ph,th),w=kind==='music'?.35+t*1.25:t*2.7-.15;if(w>.3){x.lineWidth=w;x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke()}}
       prev=q}}
+  x.setLineDash([]);x.globalAlpha=1;
   /* cross-hatch the shadow side */
   for(let k=0;k<90;k++){const th=-Math.PI+Math.PI*2*k/90;let prev=null;
     for(let i=0;i<=90;i++){const ph=-Math.PI/2+Math.PI*i/90;const p=pr(th,ph);
       if(p[2]<=0){prev=null;continue}const q=[cx+p[0]*R,cy+p[1]*R];
-      if(prev){const t=tone(p,ph,th),w=(t-.62)*3.4;if(w>.25){x.lineWidth=w;x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke()}}
+      if(prev){const t=tone(p,ph,th),w=kind==='music'?0:(t-.62)*3.4;if(w>.25){x.lineWidth=w;x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke()}}
       prev=q}}
   if(kind==='data'){ /* graticule */
     x.lineWidth=.9;x.globalAlpha=.75;
@@ -223,20 +234,8 @@ function engravedPlanet(kind){
   }
   x.restore();
   /* outline */
-  x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.lineWidth=2.4;x.strokeStyle=INK;x.stroke();
+  x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.lineWidth=kind==='music'?1.3:2.4;x.strokeStyle=INK;x.stroke();
   ring(true);
-  if(kind==='music'){ /* flowers, some on the rim so they stick out */
-    seed=44;const flowers=[];
-    for(let i=0;i<60&&flowers.length<24;i++){const th=rnd()*Math.PI*2,ph=Math.asin(rnd()*2-1);const p=pr(th,ph);
-      if(p[2]<.04)continue;flowers.push(p)}
-    flowers.sort((a,b)=>a[2]-b[2]);
-    for(const p of flowers){const fx=cx+p[0]*R*1.0,fy=cy+p[1]*R*1.0,s=(p[2]<.3?16:10+p[2]*8),squash=.45+.55*p[2];
-      const ang=Math.atan2(p[1],p[0]);
-      x.save();x.translate(fx,fy);x.rotate(ang+Math.PI/2);
-      for(let k=0;k<5;k++){x.save();x.rotate(k*Math.PI*2/5);x.scale(1,squash);
-        x.beginPath();x.ellipse(0,-s*.62,s*.36,s*.62,0,0,Math.PI*2);x.fillStyle='#B0303E';x.fill();x.lineWidth=1.1;x.strokeStyle=INK;x.stroke();x.restore()}
-      x.beginPath();x.arc(0,0,s*.22,0,7);x.fillStyle='#C28A1C';x.fill();x.lineWidth=1;x.stroke();x.restore()}
-  }
   if(kind==='sparky'&&ART.yellow){ /* the flock walks around the planet */
     const put=(im,ang,h,flip)=>{if(!im)return;const w=h*im.width/im.height;x.save();x.translate(cx+Math.cos(ang)*(R-5),cy+Math.sin(ang)*(R-5));x.rotate(ang+Math.PI/2);
       if(flip)x.scale(-1,1);x.drawImage(im,-w/2,-h,w,h);x.restore()};
@@ -384,6 +383,74 @@ function startIntro(fromLogo){
   introT=0;if(fromLogo)document.body.classList.remove('ready');
 }
 
+
+
+/* ---------- Music planet: a gas giant stippled from the cluster's star dust ---------- */
+const gdots=[];
+const gBand=(lat,lon)=>.5+.5*Math.sin(lat*8+Math.sin(lon*2+lat*4)*.7);
+function buildGas(){seed=19;let n=0;
+  while(gdots.length<4200&&n<60000){n++;
+    const y=rnd()*2-1,lon=rnd()*Math.PI*2,lat=Math.asin(y),t=rnd();
+    if(rnd()<.1){gdots.push({lat,lon,r:1.02+rnd()*rnd()*.14,w:.1,s:.4+rnd()*.8,ph:rnd()*6.3,sp:.5+rnd()*1.5,k:0,h:1});continue} /* gas haze */
+    const bd=gBand(lat,lon);if(rnd()>.08+.92*Math.pow(bd,2.6))continue;
+    gdots.push({lat,lon,r:1,b:bd,w:.09+.06*Math.cos(lat*5),s:.45+rnd()*rnd()*1.5,ph:rnd()*6.3,sp:.6+rnd()*2.2,k:t<.025?1:t<.04?2:t<.05?3:0})}}
+const GT=.32,GU=.22;
+function gProj(lat,lon,r){const c=Math.cos(lat)*r,X=c*Math.sin(lon),Y=Math.sin(lat)*r,Z=c*Math.cos(lon);
+  const y2=Y*Math.cos(GT)-Z*Math.sin(GT),z2=Y*Math.sin(GT)+Z*Math.cos(GT);
+  return [X*Math.cos(GU)-y2*Math.sin(GU),-(X*Math.sin(GU)+y2*Math.cos(GU)),z2]}
+function drawMusicGas(dt,R){
+  const br=reduce?.5:.5+.5*Math.sin(time*.8);
+  const g=ctx.createRadialGradient(-R*.3,-R*.3,0,0,0,R*1.1);
+  g.addColorStop(0,`rgba(240,210,140,${.28+br*.1})`);g.addColorStop(.7,`rgba(236,200,120,${.1+br*.04})`);g.addColorStop(1,'rgba(250,250,247,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R*1.1,0,7);ctx.fill();
+  const sp=[],zs=Math.max(.85,R/100);ctx.fillStyle=INK;
+  for(const d of gdots){if(!reduce)d.lon+=d.w*dt;
+    const q=gProj(d.lat,d.lon,d.r);if(q[2]<0&&!d.h)continue;
+    const x=q[0]*R,y=q[1]*R,tw=reduce?1:.5+.5*Math.sin(time*d.sp+d.ph);
+    /* light from the upper left: the shadow side and the rim are stippled darker */
+    const lit=clamp(-q[0]*.55-q[1]*.55+q[2]*.6,0,1),dark=d.h?.25:clamp(.15+d.b*.45+(1-lit)*.6+(1-q[2])*.3,0,1);
+    if(d.k){const f=reduce?.4:Math.pow(tw,7);if(f>.08){sp.push([x,y,f,d.k-1,d.s]);continue}}
+    const sz=d.s*(.75+.4*tw)*zs*(d.h?1:.7+d.b*.7);ctx.globalAlpha=clamp(dark*(.55+.45*tw),0,1);ctx.fillRect(x-sz/2,y-sz/2,sz,sz)}
+  /* fine dotted rim */
+  ctx.globalAlpha=.7;const n=Math.round(90+R*.9);
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+time*.02,z=(.8+.6*((i*7)%3)/2)*zs*.8;ctx.fillRect(Math.cos(a)*R-z/2,Math.sin(a)*R-z/2,z,z)}
+  for(const [x,y,f,k,ss] of sp){const z=(5+ss*7)*f*zs*.8+2;ctx.globalAlpha=Math.min(1,f*1.3);ctx.drawImage(GLINT[k],x-z,y-z,z*2,z*2)}
+  ctx.globalAlpha=1}
+
+/* ---------- small notes of dust drifting across the face with the gas ---------- */
+const NOTE_N=720,NG=4,noteShapes=[],nDust=[];
+function buildNoteShapes(){
+  const draw=(f)=>{const S=140,c=mk(S,S),x=c.getContext('2d');x.fillStyle=x.strokeStyle='#000';x.lineCap='round';f(x);
+    const d=x.getImageData(0,0,S,S).data,pts=[];for(let y=0;y<S;y+=2)for(let X=0;X<S;X+=2)if(d[(y*S+X)*4+3]>120)pts.push([X/S-.5,y/S-.5]);
+    for(let i=pts.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[pts[i],pts[j]]=[pts[j],pts[i]]}
+    noteShapes.push(Array.from({length:NOTE_N/NG},(_,i)=>pts[i%pts.length]))};
+  const head=(x,hx,hy)=>{x.save();x.translate(hx,hy);x.rotate(-.42);x.beginPath();x.ellipse(0,0,17,12,0,0,7);x.fill();x.restore()};
+  const stem=(x,hx,hy,top)=>{x.lineWidth=6;x.beginPath();x.moveTo(hx+15,hy-3);x.lineTo(hx+15,top);x.stroke()};
+  draw(x=>{head(x,58,104);stem(x,58,104,24);x.lineWidth=7;x.beginPath();x.moveTo(73,26);x.bezierCurveTo(90,44,106,52,92,82);x.stroke()});
+  draw(x=>{head(x,38,108);head(x,96,96);stem(x,38,108,30);stem(x,96,96,18);x.beginPath();x.moveTo(50,24);x.lineTo(114,12);x.lineTo(114,26);x.lineTo(50,38);x.fill()});
+  draw(x=>{head(x,62,104);stem(x,62,104,22)});
+  draw(x=>{head(x,38,104);head(x,96,104);stem(x,38,104,26);stem(x,96,104,26);x.fillRect(50,20,64,11);x.fillRect(50,40,64,9)});
+  seed=7;for(let i=0;i<NOTE_N;i++){const t=rnd();
+    nDust.push({x:0,y:0,lat:(rnd()-.5)*2,lon:rnd()*6.3,sz:.8+rnd()*1.1,tw:rnd()*6.3,jr:.002+rnd()*.006,
+      c:t<.7?'194,138,28':t<.85?'176,48,62':'23,22,29'})}}
+function drawNoteDust(dt,R,hov){
+  if(!noteShapes.length)return;const T=time*(1+hov*.5),zs=Math.max(.85,R/100);
+  for(let i=0;i<NOTE_N;i++){const p=nDust[i],g=i%NG,sh=noteShapes[(g+Math.floor((T*.08+g*.25)))%noteShapes.length];
+    /* each little note rides a band across the front of the planet */
+    const a=T*.2+g*Math.PI/2,lat=[.35,-.1,.12,-.38][g],front=Math.cos(a)+.25;
+    const c=gProj(lat,Math.sin(a)*.85,.95),form=reduce?1:clamp((front-.15)*2.4,0,1);
+    const q=sh[i/NG|0],sc=.78*(.8+.2*c[2]),rot=Math.sin(T*2.3+g*1.7)*.25,hop=-Math.abs(Math.sin(T*3+g))*.03;
+    const nx=q[0]*sc*Math.cos(rot)-q[1]*sc*Math.sin(rot),ny=q[0]*sc*Math.sin(rot)+q[1]*sc*Math.cos(rot);
+    if(!reduce)p.lon+=dt*.25;const gq=gProj(p.lat,p.lon,.98);
+    const jx=Math.cos(T*2+p.tw)*p.jr,jy=Math.sin(T*2.4+p.tw)*p.jr;
+    const tx=lerp(gq[0],c[0]+nx+jx,form),ty=lerp(gq[1],c[1]+ny+hop+jy,form);
+    const k=1-Math.exp(-dt*3);if(reduce||!p.init){p.x=tx;p.y=ty;p.init=1}else{p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k}
+    if(gq[2]<0&&form<.1)continue;
+    const tw=.5+.5*Math.sin(T*3.2+p.tw),z=p.sz*zs*(.55+.35*form);
+    ctx.fillStyle=INK;ctx.globalAlpha=clamp((.3+.7*form)*(.65+.35*tw),0,1);ctx.fillRect(p.x*R-z/2,p.y*R-z/2,z,z)}
+  ctx.globalAlpha=1
+}
+
 /* ---------- interaction ---------- */
 const label=$('#label');let hover=null;
 function pick(px,py){let best=null;
@@ -493,7 +560,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
     if(o.kind==='planet'){ctx.rotate(o.sway+(reduce?0:Math.sin(o.bob*.7)*.02));
       if(o.hov>.02){ctx.save();ctx.globalAlpha*=o.hov;ctx.strokeStyle=WORLDS[o.id].accent;ctx.lineWidth=1.5;ctx.setLineDash([3,6]);
         ctx.beginPath();ctx.arc(0,0,o.rd*s*1.16+Math.sin(time*3)*3,0,7);ctx.stroke();ctx.restore()}}
-    ctx.drawImage(o.img,-w/2,-h/2,w,h);ctx.restore();ctx.globalAlpha=1}
+    ctx.drawImage(o.img,-w/2,-h/2,w,h);
+    if(o.kind==='planet'&&o.id==='music'){drawMusicGas(dt,o.rd*s);drawNoteDust(dt,o.rd*s,o.hov)}
+    ctx.restore();ctx.globalAlpha=1}
 
   /* pulse rings drawn on top, engraved double line */
   for(const r of rings){const rr=r.t*Math.max(W,H)*.55,a=clamp(1-r.t/2.6,0,1);
@@ -519,7 +588,7 @@ async function start(){
   try{await document.fonts.ready}catch(e){}
   await loadArt();
   buildCluster(W<720?2200:3800);
-  build();
+  build();buildGas();buildNoteShapes();
   requestAnimationFrame(frame);
   if(reduce){document.body.classList.add('ready');return}
   const r=await sampleLogo();logoPts=Array.isArray(r)?r:[];startIntro(false);
