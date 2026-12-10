@@ -39,7 +39,7 @@ Related sites outside this repo:
    - **Four worlds** are engraved planets on slow, tilted orbits around the cluster, with dotted orbit lines. Each pauses when hovered:
      - **Games:** gold rings. Link: /flowerprince/ ("See The Flower Prince")
      - **Music:** (Dec 10) a gas planet stippled from the cluster's star dust: ink dots in slowly turning bands (darker on the shadow side), a fine dotted rim, gold/silver/white sparkles and a breathing gold haze (`buildGas()` / `drawMusicGas()`, drawn live). Small notes made of the same tiny ink squares drift across the face with the bands, sway and shimmer, and dissolve into the gas at the edge (`buildNoteShapes()` / `drawNoteDust()`); faster on hover
-     - **Data Analysis:** globe grid, blue data points and a small moon. Link: /financialplanning/
+     - **Data Analysis:** globe grid, blue data points and a small moon. Links (Dec 10): Open Financial Planning (/financialplanning/), Open Facturita (/facturita/) and Open Taskie (taskie.starclyffe.com, new tab). Extra buttons come from `more:[...]` in `WORLDS`
      - **Sparky Chicken:** the hand-drawn hens walk around the planet. Link: sparkychicken.starclyffe.com (opens a new tab)
    - **On load,** the stars gather into the gold logo. Clicking the logo makes it scatter and re-form.
    - **Scroll** to drift into the cluster. Engraved line-screen clouds slide past like paper layers.
