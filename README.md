@@ -74,3 +74,9 @@ Related sites outside this repo:
 
 - The footer social links need the real account URLs.
 - The licensing cards on the music page say "Contact us" and have no prices; they link to `/#contact`, which now opens the contact pop-up on the main page.
+
+## Legal pages and cookies (Dec 21, 2026)
+- **Pages:** `/terms/`, `/privacy/`, `/cookies/`, in English and Spanish (EN · ES switch; `#es` opens Spanish). Text lives in each page's `index.html`. Texas law, Hidalgo County courts; Starclyffe, Inc., McAllen address; the Spanish privacy notice is the Mexican aviso de privacidad (LFPDPPP, ARCO).
+- **Banner:** `assets/consent.js`, loaded on the main page, the Music page and the legal pages. Reject/Accept is saved in the browser as `sc-consent`. "Cookie settings" in the footers reopens it.
+- **Google Analytics:** loads only after Accept. Put the measurement ID (G-...) in `GA_ID` at the top of `assets/consent.js`; while it is empty, nothing loads.
+- **Email signature images:** `assets/email/` (used by the Gmail signatures).

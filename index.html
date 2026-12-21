@@ -194,7 +194,7 @@ body.inworld .panel{opacity:1;visibility:visible;transform:translate(0,-50%);tra
     <a href="https://tiktok.com/" target="_blank" rel="noopener">TikTok</a>
     <a href="https://discord.com/" target="_blank" rel="noopener">Discord</a>
   </nav>
-  <span data-t="rights">© 2026 Team Starclyffe. All rights reserved.</span>
+  <span class="legal"><a href="/terms/" class="lg" data-t="terms">Terms</a> · <a href="/privacy/" class="lg" data-t="privacy">Privacy</a> · <a href="/cookies/" class="lg" data-t="cookies">Cookies</a> · <a href="#" data-cookie-settings data-t="cset">Cookie settings</a> · <span data-t="rights">© 2026 Team Starclyffe. All rights reserved.</span></span>
 </footer>
 
 <script>
@@ -660,13 +660,13 @@ const WES={
 };
 const TXT={
   en:{games:'Games',music:'Music',data:'Data Analysis',h1:'Wonder begins with curiosity.',lead:'Four worlds. Endless possibilities. Follow the light, and see what you discover.',
-      hint:'Scroll to drift. Click a world. Tap the sky.',status:'Status:',soon:'Coming to life',back:'Back to the cluster',contact:'Contact',rights:'© 2026 Team Starclyffe. All rights reserved.',
+      hint:'Scroll to drift. Click a world. Tap the sky.',status:'Status:',soon:'Coming to life',back:'Back to the cluster',contact:'Contact',rights:'© 2026 Team Starclyffe. All rights reserved.',terms:'Terms',privacy:'Privacy',cookies:'Cookies',cset:'Cookie settings',
       homeA:'Starclyffe, back to the cluster',worldsA:'Worlds',footA:'Contact and social',close:'Close',
       cTitle:'Send a message to the stars',cSub:'Write to us here. Your message reaches our team directly.',cName:'Your name',cEmail:'Your email',cMsg:'Your message',
       cSend:'Send it to the stars',cSending:'Sending…',cDone:'Your star is on its way. We will write back soon.',
       cFill:'Please write your name, a valid email and a message.',cFail:'The star got lost on the way. Please try again, or write to'},
   es:{games:'Juegos',music:'Música',data:'Análisis de datos',h1:'La maravilla empieza con la curiosidad.',lead:'Cuatro mundos. Posibilidades infinitas. Sigue la luz y descubre lo que encuentras.',
-      hint:'Desplázate para flotar. Elige un mundo. Toca el cielo.',status:'Estado:',soon:'Cobrando vida',back:'Volver al cúmulo',contact:'Contacto',rights:'© 2026 Team Starclyffe. Todos los derechos reservados.',
+      hint:'Desplázate para flotar. Elige un mundo. Toca el cielo.',status:'Estado:',soon:'Cobrando vida',back:'Volver al cúmulo',contact:'Contacto',rights:'© 2026 Team Starclyffe. Todos los derechos reservados.',terms:'Términos',privacy:'Privacidad',cookies:'Cookies',cset:'Configurar cookies',
       homeA:'Starclyffe, volver al cúmulo',worldsA:'Mundos',footA:'Contacto y redes',close:'Cerrar',
       cTitle:'Envía un mensaje a las estrellas',cSub:'Escríbenos aquí. Tu mensaje llega directo a nuestro equipo.',cName:'Tu nombre',cEmail:'Tu correo',cMsg:'Tu mensaje',
       cSend:'Enviar a las estrellas',cSending:'Enviando…',cDone:'Tu estrella va en camino. Te responderemos pronto.',
@@ -686,6 +686,8 @@ function setLang(l){LANG=l;try{localStorage.setItem('sc-lang',l)}catch(e){}
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   document.querySelectorAll('[data-ta]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.ta)));
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  document.querySelectorAll('a.lg').forEach(a=>{a.hash=l==='es'?'es':''});
+  if(window.scConsentLang)window.scConsentLang();
   if(inWorld)fillPanel(inWorld)}
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 
@@ -729,5 +731,6 @@ setLang(LANG);
 start();
 })();
 </script>
+<script src="/assets/consent.js" defer></script>
 </body>
 </html>
