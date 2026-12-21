@@ -46,7 +46,8 @@ Related sites outside this repo:
    - **Hover a planet:** it grows and shows its name. **Click a planet:** the camera flies in and the world card opens.
    - **Click the empty sky:** a gold pulse spreads out, stars flash and planets wobble.
    - The top menu buttons (Games, Music, Data Analysis, Sparky Chicken) open the same cards.
-   - **Footer:** Contact goes to brandon.shields@starclyffe.com. X, YouTube, Facebook, TikTok and Discord still point to the platforms' home pages and need the real account links.
+   - **Footer:** Contact opens the star contact pop-up (Dec 21): a gold star falls in and a letter unfolds from it; on send the letter folds back into the star and it flies off. Messages go to brandon.shields@starclyffe.com through FormSubmit (`CONTACT_TO` in the script), without opening the visitor's email app. `starclyffe.com/#contact` opens it directly. X, YouTube, Facebook, TikTok and Discord still point to the platforms' home pages and need the real account links.
+   - **Language:** EN · ES switch at the top right (Dec 21). Defaults to the visitor's browser language and remembers the choice. Spanish texts are in `TXT.es` and `WES` in the script.
 3. **Dec 10:** the Music card got a button, "Open Starclyffe Music" → /music/, with status "Now playing" (one line in the `WORLDS` list in index.html).
 
 ## How the code is organised (index.html, one file)
@@ -72,4 +73,4 @@ Related sites outside this repo:
 ## Open items
 
 - The footer social links need the real account URLs.
-- The licensing cards on the music page say "Contact us" and have no prices; they link to `/#contact`, but the main page has no `#contact` section (Contact is the email link in the footer).
+- The licensing cards on the music page say "Contact us" and have no prices; they link to `/#contact`, which now opens the contact pop-up on the main page.

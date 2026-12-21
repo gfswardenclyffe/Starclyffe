@@ -77,6 +77,50 @@ body.inworld .panel{opacity:1;visibility:visible;transform:translate(0,-50%);tra
 .panel .more a:hover{background:var(--accent,var(--ink));color:#fff}
 .panel .back{display:block;margin-top:24px;font-family:var(--display);font-size:19px;border-bottom:1px solid var(--ink);padding-bottom:2px}
 
+
+/* language switch */
+.lang{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:15px;color:var(--ink2);margin-left:clamp(14px,2vw,26px)}
+.lang button{padding:2px 2px;border-bottom:1px solid transparent;color:var(--ink2)}
+.lang button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
+.top .worlds{margin-left:auto}
+
+/* contact: a star falls, and a letter unfolds from it */
+.cdlg{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center}
+.cdlg[hidden]{display:none}
+.cveil{position:absolute;inset:0;background:rgba(250,250,247,.72);opacity:0;transition:opacity .5s}
+.cdlg.open .cveil{opacity:1}
+.cwrap{position:relative;width:min(440px,92vw);display:flex;flex-direction:column;align-items:center}
+.cstar{width:120px;height:120px;margin-bottom:-58px;z-index:2;pointer-events:none;opacity:0}
+.cdlg.open .cstar{animation:starIn 1.1s cubic-bezier(.2,.7,.25,1) forwards,twinkle 2.6s 1.1s ease-in-out infinite}
+@keyframes starIn{0%{opacity:0;transform:translate(36vw,-46vh) scale(.25) rotate(-140deg)}18%{opacity:1}75%{transform:translate(0,0) scale(1.25) rotate(8deg)}100%{opacity:1;transform:none}}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.86) rotate(12deg)}}
+.cform{position:relative;width:100%;background:var(--paper);border:1px solid var(--ink);padding:52px 30px 26px;box-shadow:8px 12px 0 -1px var(--paper),8px 12px 0 0 var(--ink);
+  transform-origin:50% 0;opacity:0;transform:scale(.04) translateY(-30px)}
+.cform::before{content:"";position:absolute;inset:6px;border:1px solid var(--ink);pointer-events:none}
+.cdlg.open .cform{animation:unfold .7s .85s cubic-bezier(.2,.9,.3,1.15) forwards}
+@keyframes unfold{0%{opacity:0;transform:scale(.04) translateY(-30px)}40%{opacity:1}100%{opacity:1;transform:none}}
+.cform h2{font-family:var(--display);font-weight:400;font-size:32px;line-height:1.1;text-align:center}
+.csub{text-align:center;font-style:italic;color:var(--ink2);margin:8px 0 14px;font-size:15px}
+.cform label{display:block;margin-top:12px;font-size:14px;color:var(--ink2)}
+.cform input,.cform textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);padding:6px 2px;resize:vertical;border-radius:0}
+.cform textarea{border:1px solid var(--rule);padding:8px}
+.cform input:focus,.cform textarea:focus{outline:none;border-color:var(--gold)}
+.cform .sr{position:absolute}
+.cerr{color:var(--crimson);font-size:14px;min-height:1.2em;margin-top:10px}
+.cerr a{color:inherit}
+.csend{display:block;margin:6px auto 0;background:var(--ink);color:#fff;font-family:var(--display);font-size:19px;padding:9px 22px;border-radius:999px}
+.csend:disabled{opacity:.6;cursor:wait}
+.cx{position:absolute;top:12px;right:16px;font-size:26px;line-height:1;color:var(--ink2);z-index:1}
+.cdone{position:absolute;top:50%;left:0;right:0;text-align:center;font-family:var(--display);font-style:italic;font-size:24px;opacity:0;transition:opacity .6s;pointer-events:none}
+.cdlg.sent .cform{animation:fold .6s ease-in forwards}
+@keyframes fold{to{opacity:0;transform:scale(.04) translateY(-40px)}}
+.cdlg.sent .cstar{animation:starOut 1.4s .45s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes starOut{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(42vw,-60vh) scale(.3) rotate(220deg)}}
+.cdlg.sent .cdone{opacity:1;transition-delay:1s}
+.cdlg.sent .cveil{background:rgba(250,250,247,.94);transition:background .8s}
+.cdone{text-shadow:0 0 12px var(--paper),0 0 4px var(--paper)}
+@media (prefers-reduced-motion:reduce){.cdlg.open .cstar,.cdlg.open .cform,.cdlg.sent .cform,.cdlg.sent .cstar{animation:none;opacity:1;transform:none}.cdlg.sent .cform,.cdlg.sent .cstar{opacity:0}}
+
 @media (max-width:720px){
   .worlds{display:none}
   .hint{bottom:86px;font-size:14px}
@@ -91,46 +135,66 @@ body.inworld .panel{opacity:1;visibility:visible;transform:translate(0,-50%);tra
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <header class="top">
-  <button class="logo mini" id="home" aria-label="Starclyffe, back to the cluster"></button>
-  <nav class="worlds" aria-label="Worlds">
-    <button data-world="games">Games</button>
-    <button data-world="music">Music</button>
-    <button data-world="data">Data Analysis</button>
+  <button class="logo mini" id="home" data-ta="homeA" aria-label="Starclyffe, back to the cluster"></button>
+  <nav class="worlds" data-ta="worldsA" aria-label="Worlds">
+    <button data-world="games" data-t="games">Games</button>
+    <button data-world="music" data-t="music">Music</button>
+    <button data-world="data" data-t="data">Data Analysis</button>
     <button data-world="sparky">Sparky Chicken</button>
   </nav>
+  <div class="lang" role="group" aria-label="Language / Idioma"><button data-lang="en" lang="en">EN</button><span aria-hidden="true">·</span><button data-lang="es" lang="es">ES</button></div>
 </header>
 
 <main>
   <section class="hero" id="hero">
     <span class="logo" id="biglogo" role="img" aria-label="Starclyffe"></span>
-    <h1>Wonder begins with curiosity.</h1>
-    <p>Four worlds. Endless possibilities. Follow the light, and see what you discover.</p>
+    <h1 data-t="h1">Wonder begins with curiosity.</h1>
+    <p data-t="lead">Four worlds. Endless possibilities. Follow the light, and see what you discover.</p>
   </section>
 </main>
 
 <div class="label" id="label"></div>
-<p class="hint" id="hint">Scroll to drift. Click a world. Tap the sky.</p>
+<p class="hint" id="hint" data-t="hint">Scroll to drift. Click a world. Tap the sky.</p>
 
 <aside class="panel" id="panel" aria-live="polite" aria-hidden="true">
   <h2 id="p-title"></h2>
   <p class="desc" id="p-desc"></p>
   <ul class="tags" id="p-tags"></ul>
-  <p class="status">Status: <b id="p-status">Coming to life</b></p>
+  <p class="status"><span data-t="status">Status:</span> <b id="p-status">Coming to life</b></p>
   <a class="visit" id="p-link" href="#" target="_blank" rel="noopener" hidden></a>
   <div class="more" id="p-more"></div>
-  <button class="back" id="back">Back to the cluster</button>
+  <button class="back" id="back" data-t="back">Back to the cluster</button>
 </aside>
 
+<div class="cdlg" id="cdlg" role="dialog" aria-modal="true" aria-labelledby="c-title" hidden>
+  <div class="cveil" id="cveil"></div>
+  <div class="cwrap">
+    <img class="cstar" id="cstar" alt="">
+    <form class="cform" id="cform" novalidate>
+      <button type="button" class="cx" id="cx" data-ta="close" aria-label="Close">×</button>
+      <h2 id="c-title" data-t="cTitle">Send a message to the stars</h2>
+      <p class="csub" data-t="cSub">Write to us here. Your message reaches our team directly.</p>
+      <label><span data-t="cName">Your name</span><input name="name" autocomplete="name" required maxlength="120"></label>
+      <label><span data-t="cEmail">Your email</span><input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+      <label><span data-t="cMsg">Your message</span><textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+      <input name="_honey" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="cerr" id="cerr" role="alert"></p>
+      <button type="submit" class="csend" id="csend" data-t="cSend">Send it to the stars</button>
+    </form>
+    <p class="cdone" id="cdone" role="status"></p>
+  </div>
+</div>
+
 <footer class="foot">
-  <nav aria-label="Contact and social">
-    <a href="mailto:brandon.shields@starclyffe.com">Contact</a>
+  <nav data-ta="footA" aria-label="Contact and social">
+    <a href="#contact" id="contactLink" data-t="contact">Contact</a>
     <a href="https://x.com/" target="_blank" rel="noopener">X</a>
     <a href="https://youtube.com/" target="_blank" rel="noopener">YouTube</a>
     <a href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a>
     <a href="https://tiktok.com/" target="_blank" rel="noopener">TikTok</a>
     <a href="https://discord.com/" target="_blank" rel="noopener">Discord</a>
   </nav>
-  <span>© 2026 Team Starclyffe. All rights reserved.</span>
+  <span data-t="rights">© 2026 Team Starclyffe. All rights reserved.</span>
 </footer>
 
 <script>
@@ -462,7 +526,7 @@ function pick(px,py){let best=null;
   return best}
 cv.addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5;
   if(inWorld||flying)return;const p=pick(e.clientX,e.clientY);hover=p;cv.classList.toggle('over',!!p);
-  if(p){label.textContent=WORLDS[p.id].title;label.classList.add('on')}else label.classList.remove('on')});
+  if(p){label.textContent=wd(p.id).title;label.classList.add('on')}else label.classList.remove('on')});
 cv.addEventListener('pointerleave',()=>{hover=null;label.classList.remove('on')});
 const rings=[];
 cv.addEventListener('click',e=>{if(flying)return;
@@ -477,11 +541,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&inWorld)goHome();
   if(!inWorld&&(e.key==='ArrowUp'||e.key==='PageUp'))scrollZ=clamp(scrollZ-180,0,1350)});
 
 function fly(to,ms,done){flying={from:{...cam},to,t0:performance.now(),ms,done}}
-function enter(id){const p=planets[id],w=WORLDS[id];hover=null;label.classList.remove('on');cv.classList.remove('over');
+function enter(id){const p=planets[id],w=wd(id);hover=null;label.classList.remove('on');cv.classList.remove('over');
   inWorld=id;document.body.classList.add('inworld');
-  $('#p-title').textContent=w.title;$('#p-desc').textContent=w.desc;$('#p-tags').innerHTML=w.tags.map(t=>`<li>${t}</li>`).join('');
-  $('#p-status').textContent=w.status||'Coming to life';const ln=$('#p-link');if(w.link){ln.hidden=false;ln.href=w.link.href;ln.textContent=w.link.text;if(w.link.same){ln.removeAttribute('target')}else{ln.target='_blank'}}else ln.hidden=true;
-  $('#p-more').innerHTML=(w.more||[]).map(m=>`<a href="${m.href}"${m.same?'':' target="_blank" rel="noopener"'}>${m.text}</a>`).join('');
+  fillPanel(id);
   $('#panel').style.setProperty('--accent',w.accent);$('#panel').setAttribute('aria-hidden','false');
   document.querySelectorAll('.worlds button').forEach(b=>b.setAttribute('aria-current',b.dataset.world===id));
   const off=W>720?p.rd*.95:0, dz=p.rd*(W>720?3.4:4.2);
@@ -588,6 +650,72 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   requestAnimationFrame(frame)}
 
 /* ---------- start ---------- */
+
+/* ---------- English / Español ---------- */
+const WES={
+  games:{title:'Juegos',desc:'Un lugar para mundos juguetones, pequeñas aventuras e historias en las que puedes entrar. En camino: The Flower Prince, donde un niño con una espada que florece sana una ciudad, una azotea a la vez.',tags:['The Flower Prince','Experiencias','Mundos'],link:'Ver The Flower Prince',status:'The Flower Prince: avance'},
+  music:{title:'Música',desc:'Música para otros universos. Composiciones originales, atmósferas y bandas sonoras para juegos, películas y los momentos intermedios.',tags:['Música original','Licencias','Bandas sonoras'],link:'Abrir Starclyffe Music',status:'Sonando ahora'},
+  data:{title:'Análisis de datos',desc:'Encuentra patrones, haz mejores preguntas y convierte lo complejo en algo claro. Hay tres herramientas abiertas: Financial Planning para las finanzas de tu negocio, Facturita para facturas bonitas y bilingües (CFDI 4.0 en México) y Taskie para organizar tus tareas.',tags:['Financial Planning','Facturita','Taskie','Facturas'],link:'Abrir Financial Planning',more:['Abrir Facturita','Abrir Taskie'],status:'Tres herramientas abiertas'},
+  sparky:{title:'Sparky Chicken',desc:'Internet privado. Gallinas privadas. Una conexión segura con salidas en Dallas y la Ciudad de México, para que cuides a tus gallinas en paz.',tags:['VPN privada','Windows','macOS'],link:'Visitar Sparky Chicken',status:'Beta abierta'}
+};
+const TXT={
+  en:{games:'Games',music:'Music',data:'Data Analysis',h1:'Wonder begins with curiosity.',lead:'Four worlds. Endless possibilities. Follow the light, and see what you discover.',
+      hint:'Scroll to drift. Click a world. Tap the sky.',status:'Status:',soon:'Coming to life',back:'Back to the cluster',contact:'Contact',rights:'© 2026 Team Starclyffe. All rights reserved.',
+      homeA:'Starclyffe, back to the cluster',worldsA:'Worlds',footA:'Contact and social',close:'Close',
+      cTitle:'Send a message to the stars',cSub:'Write to us here. Your message reaches our team directly.',cName:'Your name',cEmail:'Your email',cMsg:'Your message',
+      cSend:'Send it to the stars',cSending:'Sending…',cDone:'Your star is on its way. We will write back soon.',
+      cFill:'Please write your name, a valid email and a message.',cFail:'The star got lost on the way. Please try again, or write to'},
+  es:{games:'Juegos',music:'Música',data:'Análisis de datos',h1:'La maravilla empieza con la curiosidad.',lead:'Cuatro mundos. Posibilidades infinitas. Sigue la luz y descubre lo que encuentras.',
+      hint:'Desplázate para flotar. Elige un mundo. Toca el cielo.',status:'Estado:',soon:'Cobrando vida',back:'Volver al cúmulo',contact:'Contacto',rights:'© 2026 Team Starclyffe. Todos los derechos reservados.',
+      homeA:'Starclyffe, volver al cúmulo',worldsA:'Mundos',footA:'Contacto y redes',close:'Cerrar',
+      cTitle:'Envía un mensaje a las estrellas',cSub:'Escríbenos aquí. Tu mensaje llega directo a nuestro equipo.',cName:'Tu nombre',cEmail:'Tu correo',cMsg:'Tu mensaje',
+      cSend:'Enviar a las estrellas',cSending:'Enviando…',cDone:'Tu estrella va en camino. Te responderemos pronto.',
+      cFill:'Escribe tu nombre, un correo válido y un mensaje.',cFail:'La estrella se perdió en el camino. Inténtalo de nuevo o escribe a'}
+};
+let LANG='en';
+try{LANG=localStorage.getItem('sc-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en')}catch(e){LANG=(navigator.language||'').toLowerCase().startsWith('es')?'es':'en'}
+const t=k=>TXT[LANG][k];
+function wd(id){const b=WORLDS[id];if(LANG!=='es')return b;const e=WES[id];
+  return {...b,title:e.title,desc:e.desc,tags:e.tags,status:e.status,link:b.link&&{...b.link,text:e.link},more:b.more&&b.more.map((m,i)=>({...m,text:e.more[i]}))}}
+function fillPanel(id){const w=wd(id);
+  $('#p-title').textContent=w.title;$('#p-desc').textContent=w.desc;$('#p-tags').innerHTML=w.tags.map(x=>`<li>${x}</li>`).join('');
+  $('#p-status').textContent=w.status||t('soon');const ln=$('#p-link');if(w.link){ln.hidden=false;ln.href=w.link.href;ln.textContent=w.link.text;if(w.link.same){ln.removeAttribute('target')}else{ln.target='_blank'}}else ln.hidden=true;
+  $('#p-more').innerHTML=(w.more||[]).map(m=>`<a href="${m.href}"${m.same?'':' target="_blank" rel="noopener"'}>${m.text}</a>`).join('')}
+function setLang(l){LANG=l;try{localStorage.setItem('sc-lang',l)}catch(e){}
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('[data-ta]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.ta)));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  if(inWorld)fillPanel(inWorld)}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+
+/* ---------- contact: a star falls and a letter unfolds; sent without opening any email app ---------- */
+const CONTACT_TO='brandon.shields@starclyffe.com';
+const cdlg=$('#cdlg'),cform=$('#cform');let cBack=null,cTimer=0;
+function openContact(){if(!cdlg.hidden)return;cBack=document.activeElement;
+  $('#cstar').src=GLINT[0].toDataURL();cdlg.classList.remove('sent');$('#cerr').textContent='';$('#csend').disabled=false;$('#csend').textContent=t('cSend');
+  cdlg.hidden=false;requestAnimationFrame(()=>cdlg.classList.add('open'));
+  setTimeout(()=>cform.querySelector('input').focus({preventScroll:true}),reduce?0:1300)}
+function closeContact(){if(cdlg.hidden)return;clearTimeout(cTimer);cdlg.classList.remove('open','sent');cdlg.hidden=true;
+  if(location.hash==='#contact')history.replaceState(null,'',location.pathname+location.search);
+  if(cBack&&cBack.focus)cBack.focus({preventScroll:true})}
+$('#contactLink').addEventListener('click',e=>{e.preventDefault();openContact()});
+$('#cx').addEventListener('click',closeContact);$('#cveil').addEventListener('click',closeContact);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!cdlg.hidden){e.stopImmediatePropagation();closeContact()}},true);
+cform.addEventListener('submit',async e=>{e.preventDefault();
+  const f=new FormData(cform),name=(f.get('name')||'').trim(),email=(f.get('email')||'').trim(),msg=(f.get('message')||'').trim();
+  if(f.get('_honey'))return;
+  if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!msg){$('#cerr').textContent=t('cFill');return}
+  const btn=$('#csend');btn.disabled=true;btn.textContent=t('cSending');$('#cerr').textContent='';
+  try{const r=await fetch('https://formsubmit.co/ajax/'+CONTACT_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({name,email,message:msg,language:LANG==='es'?'Español':'English',_subject:'New message from starclyffe.com: '+name,_replyto:email,_template:'table',_captcha:'false'})});
+    if(!r.ok)throw new Error(r.status);
+    $('#cdone').textContent=t('cDone');cdlg.classList.add('sent');cform.reset();cTimer=setTimeout(closeContact,reduce?3000:5200)}
+  catch(err){btn.disabled=false;btn.textContent=t('cSend');
+    $('#cerr').innerHTML=`${t('cFail')} <a href="mailto:${CONTACT_TO}">${CONTACT_TO}</a>.`}});
+if(location.hash==='#contact')setTimeout(openContact,600);
+addEventListener('hashchange',()=>{if(location.hash==='#contact')openContact()});
+
 async function start(){
   try{await document.fonts.ready}catch(e){}
   await loadArt();
@@ -597,6 +725,7 @@ async function start(){
   if(reduce){document.body.classList.add('ready');return}
   const r=await sampleLogo();logoPts=Array.isArray(r)?r:[];startIntro(false);
 }
+setLang(LANG);
 start();
 })();
 </script>
