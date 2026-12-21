@@ -80,3 +80,4 @@ Related sites outside this repo:
 - **Banner:** `assets/consent.js`, loaded on the main page, the Music page and the legal pages. Reject/Accept is saved in the browser as `sc-consent`. "Cookie settings" in the footers reopens it.
 - **Google Analytics:** loads only after Accept. Put the measurement ID (G-...) in `GA_ID` at the top of `assets/consent.js`; while it is empty, nothing loads.
 - **Email signature images:** `assets/email/` (used by the Gmail signatures).
+- **Favicon (Dec 21):** the owner's gold sparkle-with-orbit drawing on a transparent background: `favicon.png` (256 px), `favicon.ico` (16/32/48 px), `apple-touch-icon.png` (180 px, on paper).
