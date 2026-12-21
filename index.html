@@ -694,7 +694,7 @@ function setLang(l){LANG=l;try{localStorage.setItem('sc-lang',l)}catch(e){}
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 
 /* ---------- contact: a star falls and a letter unfolds; sent without opening any email app ---------- */
-const CONTACT_TO='brandon.shields@starclyffe.com';
+const CONTACT_TO='contact@starclyffe.com';
 const cdlg=$('#cdlg'),cform=$('#cform');let cBack=null,cTimer=0;
 function openContact(){if(!cdlg.hidden)return;cBack=document.activeElement;
   $('#cstar').src=GLINT[0].toDataURL();cdlg.classList.remove('sent');$('#cerr').textContent='';$('#csend').disabled=false;$('#csend').textContent=t('cSend');
