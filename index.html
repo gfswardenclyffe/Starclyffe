@@ -148,6 +148,7 @@ body.inworld .panel{opacity:1;visibility:visible;transform:translate(0,-50%);tra
     <button data-world="music" data-t="music">Music</button>
     <button data-world="data" data-t="data">Data Analysis</button>
     <button data-world="sparky">Sparky Chicken</button>
+    <button data-world="starkin">StarKin</button>
   </nav>
   <div class="lang" role="group" aria-label="Language / Idioma"><button data-lang="en" lang="en">EN</button><span aria-hidden="true">·</span><button data-lang="es" lang="es">ES</button></div>
 </header>
@@ -156,7 +157,7 @@ body.inworld .panel{opacity:1;visibility:visible;transform:translate(0,-50%);tra
   <section class="hero" id="hero">
     <span class="logo" id="biglogo" role="img" aria-label="Starclyffe"></span>
     <h1 data-t="h1">Wonder begins with curiosity.</h1>
-    <p data-t="lead">Four worlds. Endless possibilities. Follow the light, and see what you discover.</p>
+    <p data-t="lead">Five worlds. Endless possibilities. Follow the light, and see what you discover.</p>
   </section>
 </main>
 
@@ -212,7 +213,8 @@ const WORLDS={
   games:{title:'Games',accent:'#C28A1C',desc:'A place for playful worlds, little adventures, and stories you can step inside. Now in the works: The Flower Prince, where a boy with a blooming sword heals a city one rooftop at a time.',tags:['The Flower Prince','Experiences','Worlds'],link:{href:'/flowerprince/',text:'See The Flower Prince',same:true},status:'The Flower Prince: preview'},
   music:{title:'Music',accent:'#B0303E',desc:'Music for other universes. Original compositions, atmosphere, and soundtracks for games, films, and the moments in between.',tags:['Original music','Licensing','Soundtracks'],link:{href:'/music/',text:'Open Starclyffe Music',same:true},status:'Now playing'},
   data:{title:'Data Analysis',accent:'#2F5D8C',desc:'Find patterns, ask better questions, and turn complexity into clarity. Three tools are open: Financial Planning for your business finances, Facturita for beautiful bilingual invoices (CFDI 4.0 in Mexico), and Taskie to organize your tasks.',tags:['Financial Planning','Facturita','Taskie','Invoices'],link:{href:'/financialplanning/',text:'Open Financial Planning',same:true},more:[{href:'/facturita/',text:'Open Facturita',same:true},{href:'https://taskie.starclyffe.com',text:'Open Taskie'}],status:'Three tools are open'},
-  sparky:{title:'Sparky Chicken',accent:'#D20001',desc:'Private internet. Private chickens. A secure connection with exits in Dallas and Mexico City, so you can watch your chickens in peace.',tags:['Private VPN','Windows','macOS'],link:{href:'https://sparkychicken.starclyffe.com/',text:'Visit Sparky Chicken'},status:'Open beta'}
+  sparky:{title:'Sparky Chicken',accent:'#D20001',desc:'Private internet. Private chickens. A secure connection with exits in Dallas and Mexico City, so you can watch your chickens in peace.',tags:['Private VPN','Windows','macOS'],link:{href:'https://sparkychicken.starclyffe.com/',text:'Visit Sparky Chicken'},status:'Open beta'},
+  starkin:{title:'StarKin',accent:'#B4472B',desc:'Find your next ancestor. Bring your family tree from RootsMagic, FamilySearch or Ancestry; StarKin fills in both surnames, puts places in order and tells you which record to look for next. Family history, starting with Mexico and the USA. Free up to 250 people; StarKin Plus is $39.99 a year, with a 14-day free trial.',tags:['Family history','FamilySearch','Mexico & USA','Plus: $39.99/year'],status:'Launching soon'} /* when starkin.starclyffe.com is live, add: link:{href:'https://starkin.starclyffe.com/',text:'Visit StarKin'},more:[{href:'https://starkin.starclyffe.com/account/#plus',text:'Try StarKin Plus free for 14 days'}] (and link/more in WES.starkin) */
 };
 
 /* ---------- helpers ---------- */
@@ -303,6 +305,18 @@ function engravedPlanet(kind){
     /* blue survey points */
     seed=91;for(let i=0;i<34;i++){const p=pr(rnd()*Math.PI*2,(rnd()-.5)*2.4);if(p[2]<.2)continue;
       x.fillStyle='#2F5D8C';x.beginPath();x.arc(cx+p[0]*R,cy+p[1]*R,3.2*p[2]+1,0,7);x.fill()}
+  }
+  if(kind==='starkin'){ /* Orion (Las Tres Marías) engraved on the face, gold four-point stars */
+    const O=[[-.38,.5],[.0,.62],[.34,.44],[-.13,.04],[0,.08],[.13,.12],[-.3,-.5],[.32,-.46]]; /* [theta, phi] */
+    const E=[[1,0],[1,2],[0,3],[2,5],[3,4],[4,5],[3,6],[5,7]];
+    const P2=O.map(([th,ph])=>pr(th,ph)),XY=p=>[cx+p[0]*R,cy+p[1]*R];
+    x.strokeStyle=INK;x.lineWidth=1.6;x.setLineDash([2,5]);x.globalAlpha=.8;
+    for(const [a,b] of E){const A=XY(P2[a]),B=XY(P2[b]);x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()}
+    x.setLineDash([]);x.globalAlpha=1;
+    const spark=(X,Y,r,c)=>{const k=r*.28;x.beginPath();x.moveTo(X,Y-r);x.quadraticCurveTo(X+k,Y-k,X+r,Y);x.quadraticCurveTo(X+k,Y+k,X,Y+r);
+      x.quadraticCurveTo(X-k,Y+k,X-r,Y);x.quadraticCurveTo(X-k,Y-k,X,Y-r);x.closePath();x.fillStyle=c;x.fill();x.lineWidth=1.2;x.strokeStyle=INK;x.stroke()};
+    const SZ=[14,30,20,18,20,18,18,30],COL=['#C28A1C','#B4472B','#C28A1C','#C28A1C','#C28A1C','#C28A1C','#C28A1C','#2F5D8C'];
+    P2.forEach((p,i)=>{if(p[2]>0){const [X,Y]=XY(p);spark(X,Y,SZ[i]*(.75+.25*p[2]),COL[i])}});
   }
   x.restore();
   /* outline */
@@ -426,7 +440,8 @@ function build(){
     games:mkP('games',420,2.6,1450,880,430,.036,0),
     music:mkP('music',450,0.55,1350,820,400,.04,2),
     data:mkP('data',430,4.3,1250,780,470,.034,4),
-    sparky:mkP('sparky',440,5.55,1400,850,450,.038,1)
+    sparky:mkP('sparky',440,5.55,1400,850,450,.038,1),
+    starkin:mkP('starkin',400,1.6,1500,900,420,.035,3)
   };
   for(const id in planets){placeOrbit(planets[id]);objs.push(planets[id])}
   objs.push({kind:'moon',img:engravedMoon(),host:planets.data,w:90});
@@ -661,16 +676,17 @@ const WES={
   games:{title:'Juegos',desc:'Un lugar para mundos juguetones, pequeñas aventuras e historias en las que puedes entrar. En camino: The Flower Prince, donde un niño con una espada que florece sana una ciudad, una azotea a la vez.',tags:['The Flower Prince','Experiencias','Mundos'],link:'Ver The Flower Prince',status:'The Flower Prince: avance'},
   music:{title:'Música',desc:'Música para otros universos. Composiciones originales, atmósferas y bandas sonoras para juegos, películas y los momentos intermedios.',tags:['Música original','Licencias','Bandas sonoras'],link:'Abrir Starclyffe Music',status:'Sonando ahora'},
   data:{title:'Análisis de datos',desc:'Encuentra patrones, haz mejores preguntas y convierte lo complejo en algo claro. Hay tres herramientas abiertas: Financial Planning para las finanzas de tu negocio, Facturita para facturas bonitas y bilingües (CFDI 4.0 en México) y Taskie para organizar tus tareas.',tags:['Financial Planning','Facturita','Taskie','Facturas'],link:'Abrir Financial Planning',more:['Abrir Facturita','Abrir Taskie'],status:'Tres herramientas abiertas'},
-  sparky:{title:'Sparky Chicken',desc:'Internet privado. Gallinas privadas. Una conexión segura con salidas en Dallas y la Ciudad de México, para que cuides a tus gallinas en paz.',tags:['VPN privada','Windows','macOS'],link:'Visitar Sparky Chicken',status:'Beta abierta'}
+  sparky:{title:'Sparky Chicken',desc:'Internet privado. Gallinas privadas. Una conexión segura con salidas en Dallas y la Ciudad de México, para que cuides a tus gallinas en paz.',tags:['VPN privada','Windows','macOS'],link:'Visitar Sparky Chicken',status:'Beta abierta'},
+  starkin:{title:'StarKin',desc:'Encuentra a tu siguiente ancestro. Trae tu árbol de RootsMagic, FamilySearch o Ancestry; StarKin completa los dos apellidos, ordena los lugares y te dice qué registro buscar después. Historia familiar, empezando por México y Estados Unidos. Gratis hasta 250 personas; StarKin Plus cuesta $39.99 USD al año, con 14 días de prueba gratis.',tags:['Historia familiar','FamilySearch','México y EE. UU.','Plus: $39.99 al año'],status:'Muy pronto'} /* when live: link:'Visitar StarKin',more:['Prueba StarKin Plus 14 días gratis'] */
 };
 const TXT={
-  en:{games:'Games',music:'Music',data:'Data Analysis',h1:'Wonder begins with curiosity.',lead:'Four worlds. Endless possibilities. Follow the light, and see what you discover.',
+  en:{games:'Games',music:'Music',data:'Data Analysis',h1:'Wonder begins with curiosity.',lead:'Five worlds. Endless possibilities. Follow the light, and see what you discover.',
       hint:'Scroll to drift. Click a world. Tap the sky.',status:'Status:',soon:'Coming to life',back:'Back to the cluster',contact:'Contact',rights:'© 2026 Team Starclyffe. All rights reserved.',terms:'Terms',privacy:'Privacy',cookies:'Cookies',cset:'Cookie settings',
       homeA:'Starclyffe, back to the cluster',worldsA:'Worlds',footA:'Contact and social',close:'Close',
       cTitle:'Send a message to the stars',cSub:'Write to us here. Your message reaches our team directly.',cName:'Your name',cEmail:'Your email',cMsg:'Your message',
       cSend:'Send it to the stars',cSending:'Sending…',cDone:'Your star is on its way. We will write back soon.',
       cFill:'Please write your name, a valid email and a message.',cFail:'The star got lost on the way. Please try again, or write to'},
-  es:{games:'Juegos',music:'Música',data:'Análisis de datos',h1:'La maravilla empieza con la curiosidad.',lead:'Cuatro mundos. Posibilidades infinitas. Sigue la luz y descubre lo que encuentras.',
+  es:{games:'Juegos',music:'Música',data:'Análisis de datos',h1:'La maravilla empieza con la curiosidad.',lead:'Cinco mundos. Posibilidades infinitas. Sigue la luz y descubre lo que encuentras.',
       hint:'Desplázate para flotar. Elige un mundo. Toca el cielo.',status:'Estado:',soon:'Cobrando vida',back:'Volver al cúmulo',contact:'Contacto',rights:'© 2026 Team Starclyffe. Todos los derechos reservados.',terms:'Términos',privacy:'Privacidad',cookies:'Cookies',cset:'Configurar cookies',
       homeA:'Starclyffe, volver al cúmulo',worldsA:'Mundos',footA:'Contacto y redes',close:'Cerrar',
       cTitle:'Envía un mensaje a las estrellas',cSub:'Escríbenos aquí. Tu mensaje llega directo a nuestro equipo.',cName:'Tu nombre',cEmail:'Tu correo',cMsg:'Tu mensaje',
