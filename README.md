@@ -46,7 +46,7 @@ Related sites outside this repo:
    - **Hover a planet:** it grows and shows its name. **Click a planet:** the camera flies in and the world card opens.
    - **Click the empty sky:** a gold pulse spreads out, stars flash and planets wobble.
    - The top menu buttons (Games, Music, Data Analysis, Sparky Chicken) open the same cards.
-   - **Footer:** Contact opens the star contact pop-up (Dec 21; opening reworked Dec 23): the owner's gold sparkle drawing (`assets/sparkle-star.png`) falls in on a curve leaving a trail of gold star dust, bursts into a shower of sparkles where it lands, and a letter unfolds from it (`starDust()` in the script); on send the letter folds back into the star and it flies off. Messages go to contact@starclyffe.com through FormSubmit (`CONTACT_TO` in the script), without opening the visitor's email app. `starclyffe.com/#contact` opens it directly. X, YouTube, Facebook, TikTok and Discord still point to the platforms' home pages and need the real account links.
+   - **Footer:** Contact opens the star contact pop-up (Dec 21; opening reworked Dec 23): the owner's gold sparkle drawing (`assets/sparkle-star.png`) falls in on a curve leaving a trail of gold star dust, bursts into a shower of sparkles where it lands, and a letter unfolds from it (`starDust()` in the script); on send the letter folds back into the star and it flies off. Messages go to contact@starclyffe.com through FormSubmit (`CONTACT_TO` in the script), without opening the visitor's email app. `starclyffe.com/#contact` opens it directly. Social links (Dec 23): Instagram (instagram.com/starclyffe) and Facebook (facebook.com/starclyffe), also on the Music page footer; LinkedIn to be added.
    - **Language:** EN · ES switch at the top right (Dec 21). Defaults to the visitor's browser language and remembers the choice. Spanish texts are in `TXT.es` and `WES` in the script.
 3. **Dec 10:** the Music card got a button, "Open Starclyffe Music" → /music/, with status "Now playing" (one line in the `WORLDS` list in index.html).
 
@@ -72,7 +72,7 @@ Related sites outside this repo:
 
 ## Open items
 
-- The footer social links need the real account URLs.
+- Add the LinkedIn company page link to the footer once it exists.
 - The licensing cards on the music page say "Contact us" and have no prices; they link to `/#contact`, which now opens the contact pop-up on the main page.
 
 ## Legal pages and cookies (Dec 21, 2026)
