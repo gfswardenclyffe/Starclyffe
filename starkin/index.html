@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StarKin · Tu historia familiar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="StarKin ordena tu árbol familiar, completa apellidos, corrige lugares y te dice qué registro buscar después, en FamilySearch y más. Empezamos por México y Estados Unidos.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://starclyffe.com/starkin/">
+<meta property="og:title" content="StarKin by Starclyffe">
+<meta property="og:description" content="Your family history — starting with Mexico and the USA.">
+<meta property="og:image" content="https://starclyffe.com/starkin/assets/social-card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:site_name" content="StarKin">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/starkin/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/starkin/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/starkin/assets/fonts/fonts.css">
+<link rel="preload" href="/starkin/assets/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --card: #f5f7fa; --sand: #eef1f5;
+  --ink: #15181e; --ink-2: #4d5562; --ink-3: #7c8594; --line: #e2e6ec;
+  --clay: #b4472b; --clay-2: #963820; --clay-soft: #f6e3da;
+  --leaf: #2e6a4b; --leaf-soft: #e3efe7; --on-clay: #ffffff; --finale-em: #f0a58c;
+  --f-head: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-text: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f-text); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-head); font-weight: 500; letter-spacing: -.015em; text-wrap: balance; margin: 0; }
+h1 em, h2 em { font-style: italic; color: var(--clay); }
+
+/* header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--paper); z-index: 10; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 22px; height: 66px; }
+.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; margin-right: auto; }
+.brand b { font-family: var(--f-head); font-weight: 500; font-size: 25px; letter-spacing: -.02em; }
+.brand i { font-style: normal; font-size: 13px; color: var(--ink-3); }
+.bar nav { display: flex; gap: 22px; }
+.bar nav a { text-decoration: none; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.bar nav a:hover { color: var(--ink); }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--card); }
+.lang button { border: 0; background: none; font: 600 13px var(--f-text); color: var(--ink-3); padding: 4px 9px; border-radius: 6px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 22px; border-radius: 10px; font: 600 16.5px var(--f-text); text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); background: transparent; transition: background .15s, color .15s, border-color .15s; }
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.main { background: var(--clay); border-color: var(--clay); color: var(--on-clay); }
+.btn.main:hover { background: var(--clay-2); border-color: var(--clay-2); }
+.btn.sm { padding: 8px 14px; font-size: 15px; border-radius: 8px; }
+.btn.quiet { border-color: var(--line); background: var(--paper); }
+.btn.quiet:hover { border-color: var(--ink); background: var(--paper); color: var(--ink); }
+
+/* hero */
+.hero { padding-block: 84px 0; }
+.hero .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+.kicker { font-size: 15px; font-weight: 600; color: var(--clay); display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.flags { display: inline-flex; gap: 4px; }
+.flags span { width: 16px; height: 11px; border-radius: 2px; display: inline-block; box-shadow: 0 0 0 1px var(--line); }
+.hero h1 { font-size: clamp(46px, 7vw, 86px); line-height: 1.02; }
+.hero .lead { font-size: clamp(18px, 1.7vw, 21px); color: var(--ink-2); margin: 0 0 26px; max-width: 30em; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.fine { font-size: 14.5px; color: var(--ink-3); margin: 16px 0 0; }
+.shot { margin-top: 64px; border-radius: 14px 14px 0 0; border: 1px solid var(--line); border-bottom: 0; background: var(--card); padding: 10px 10px 0; box-shadow: 0 -2px 60px #1e2a3d1a; }
+.shot img { border-radius: 8px 8px 0 0; border: 1px solid var(--line); border-bottom: 0; }
+
+/* sections */
+section.block { padding-block: 96px; border-top: 1px solid var(--line); }
+section.block.alt { background: var(--card); }
+.label { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); margin-bottom: 14px; }
+.block h2 { font-size: clamp(36px, 4.6vw, 56px); line-height: 1.06; max-width: 16em; }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 52px; }
+.steps > div { min-width: 0; border-top: 2px solid var(--ink); padding-top: 18px; }
+.steps .n { font-family: var(--f-head); font-style: italic; font-size: 22px; color: var(--clay); }
+.steps h3 { font-size: 28px; margin: 4px 0 8px; }
+.steps p { margin: 0; color: var(--ink-2); }
+
+.fixes { margin-top: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; }
+.fix { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 28px; padding: 22px 26px; align-items: center; }
+.fix + .fix { border-top: 1px solid var(--line); }
+.fix h3 { font-size: 24px; }
+.fix p { margin: 4px 0 0; color: var(--ink-2); font-size: 16px; }
+.ba { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 16.5px; }
+.ba span { padding: 5px 10px; border-radius: 6px; min-width: 0; overflow-wrap: anywhere; }
+.ba .was { background: var(--sand); color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--clay); }
+.ba .arrow { padding: 0; color: var(--ink-3); }
+.ba .now { background: var(--leaf-soft); color: var(--leaf); font-weight: 600; }
+
+.fs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+.fs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.fs li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+.fs .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--clay-soft); color: var(--clay); display: grid; place-items: center; font-size: 14px; font-weight: 700; margin-top: 3px; }
+.fs .tick.soon { background: var(--sand); color: var(--ink-3); }
+.fs b { display: block; font-weight: 600; }
+.fs .txt { color: var(--ink-2); font-size: 16.5px; }
+
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 44px; max-width: 860px; }
+.plan { border: 1px solid var(--line); border-radius: 16px; padding: 30px; background: var(--paper); display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.plan.plus { border: 2px solid var(--ink); }
+.plan .name { font-family: var(--f-head); font-size: 28px; }
+.plan .price { font-family: var(--f-head); font-size: 56px; line-height: 1; }
+.plan .price small { font-family: var(--f-text); font-size: 15px; color: var(--ink-3); margin-left: 8px; }
+.plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; flex: 1; }
+.plan li { padding-left: 26px; position: relative; color: var(--ink-2); }
+.plan li::before { content: "✓"; position: absolute; left: 0; color: var(--leaf); font-weight: 700; }
+.plan .note { margin: -6px 0 0; font-size: 14px; color: var(--ink-3); }
+
+.faq { margin-top: 36px; max-width: 760px; }
+.faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; font-weight: 600; font-size: 18.5px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--clay); font-size: 22px; line-height: 1; }
+.faq details[open] summary::after { content: "–"; }
+.faq p { margin: 10px 0 0; color: var(--ink-2); }
+
+.finale { padding-block: 96px; background: var(--ink); color: var(--paper); text-align: center; }
+.finale h2 { font-size: clamp(38px, 5.4vw, 64px); line-height: 1.05; margin: 0 auto 30px; max-width: 14em; }
+.finale h2 em { color: var(--finale-em); }
+.finale .ctas { justify-content: center; }
+.finale .btn:not(.main) { border-color: var(--ink-3); color: var(--paper); }
+.finale .btn:not(.main):hover { background: var(--paper); color: var(--ink); }
+
+footer { padding-block: 28px 40px; font-size: 14.5px; color: var(--ink-3); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--ink); }
+
+@media (max-width: 900px) {
+  .bar nav { display: none; }
+  .hero { padding-top: 56px; }
+  .hero .top, .fs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .fix { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .plans { grid-template-columns: minmax(0, 1fr); }
+  section.block, .finale { padding-block: 72px; }
+}
+@media (max-width: 520px) {
+  .bar .wrap { gap: 10px; }
+  .brand i, .bar [data-when] { display: none; }
+  .shot { margin-top: 44px; padding: 6px 6px 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+<script src="/starkin/assets/config.js"></script>
+<script src="/starkin/assets/site.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="/starkin/"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l2.6 10.2L29 16l-10.4 3.8L16 30l-2.6-10.2L3 16l10.4-3.8z" fill="#b4472b"/></svg><b>StarKin</b><i>by Starclyffe</i></a>
+  <nav aria-label="Main">
+    <a href="#como" data-es="Cómo funciona" data-en="How it works">Cómo funciona</a>
+    <a href="#familysearch">FamilySearch</a>
+    <a href="#precios" data-es="Precios" data-en="Pricing">Precios</a>
+    <a href="https://starkin.starclyffe.com/download/" data-es="Descargar" data-en="Download">Descargar</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
+  <a class="btn sm quiet" href="https://starkin.starclyffe.com/account/" data-es="Entrar" data-en="Sign in">Entrar</a>
+  <a class="btn sm main" href="https://starkin.starclyffe.com/app/" data-es="Abrir StarKin" data-en="Open StarKin">Abrir StarKin</a>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker"><span class="flags" aria-hidden="true"><span style="background:linear-gradient(90deg,#2e6a4b 33%,#fff 33% 66%,#b4472b 66%)"></span><span style="background:repeating-linear-gradient(#b4472b 0 1.6px,#fff 1.6px 3.2px)"></span></span><span data-es="Historia familiar · Empezamos por México y EE. UU." data-en="Family history · Starting with Mexico and the USA">Historia familiar · Empezamos por México y EE. UU.</span></div>
+      <h1 data-es="Encuentra a tu <em>siguiente ancestro.</em>" data-en="Find your <em>next ancestor.</em>">Encuentra a tu <em>siguiente ancestro.</em></h1>
+    </div>
+    <div>
+      <p class="lead" data-es="Trae tu árbol de RootsMagic, FamilySearch o Ancestry. StarKin lo ordena y te dice qué registro buscar después."
+         data-en="Bring your tree from RootsMagic, FamilySearch or Ancestry. StarKin tidies it and tells you which record to look for next.">Trae tu árbol de RootsMagic, FamilySearch o Ancestry. StarKin lo ordena y te dice qué registro buscar después.</p>
+      <div class="ctas">
+        <a class="btn main" href="https://starkin.starclyffe.com/app/" data-es="Empieza gratis" data-en="Start free">Empieza gratis</a>
+        <a class="btn" href="https://starkin.starclyffe.com/download/" data-es="Descargar para Mac o Windows" data-en="Download for Mac or Windows">Descargar para Mac o Windows</a>
+      </div>
+      <p class="fine" data-es="Gratis hasta 250 personas · Sin tarjeta" data-en="Free up to 250 people · No card needed">Gratis hasta 250 personas · Sin tarjeta</p>
+    </div>
+  </div>
+  <div class="shot"><img id="shot" src="/starkin/assets/app-es.png" width="1280" height="800" alt="StarKin: inicio del árbol familiar con pistas de investigación"></div>
+</div></section>
+
+<section class="block alt" id="como"><div class="wrap">
+  <div class="label" data-es="Cómo funciona" data-en="How it works">Cómo funciona</div>
+  <h2 data-es="Tres pasos. <em>Sin complicaciones.</em>" data-en="Three steps. <em>No fuss.</em>">Tres pasos. <em>Sin complicaciones.</em></h2>
+  <div class="steps">
+    <div><div class="n" data-es="Uno" data-en="One">Uno</div><h3 data-es="Trae tu árbol" data-en="Bring your tree">Trae tu árbol</h3><p data-es="Importa tu archivo, o empieza contigo y tus padres." data-en="Import your file, or start with you and your parents.">Importa tu archivo, o empieza contigo y tus padres.</p></div>
+    <div><div class="n" data-es="Dos" data-en="Two">Dos</div><h3 data-es="StarKin lo ordena" data-en="StarKin tidies it">StarKin lo ordena</h3><p data-es="Apellidos, lugares y duplicados. Tú apruebas cada cambio." data-en="Surnames, places and duplicates. You approve every change.">Apellidos, lugares y duplicados. Tú apruebas cada cambio.</p></div>
+    <div><div class="n" data-es="Tres" data-en="Three">Tres</div><h3 data-es="Busca el registro" data-en="Find the record">Busca el registro</h3><p data-es="Para cada ancestro, la búsqueda lista en FamilySearch." data-en="For each ancestor, the search ready on FamilySearch.">Para cada ancestro, la búsqueda lista en FamilySearch.</p></div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="label" data-es="Hecho para familias mexicanas" data-en="Made for Mexican families">Hecho para familias mexicanas</div>
+  <h2 data-es="Entiende <em>dos apellidos.</em>" data-en="It understands <em>two surnames.</em>">Entiende <em>dos apellidos.</em></h2>
+  <div class="fixes">
+    <div class="fix"><div><h3 data-es="Apellidos que faltan" data-en="Missing surnames">Apellidos que faltan</h3><p data-es="Los completa con los de padres e hijos." data-en="Filled in from parents and children.">Los completa con los de padres e hijos.</p></div>
+      <div class="ba"><span class="was">Ana María</span><span class="arrow">→</span><span class="now">Ana María Ortiz</span></div></div>
+    <div class="fix"><div><h3 data-es="Escrituras antiguas" data-en="Old spellings">Escrituras antiguas</h3><p data-es="Busca todas las formas del mismo apellido." data-en="Searches every form of the same surname.">Busca todas las formas del mismo apellido.</p></div>
+      <div class="ba"><span class="was">Ximenes</span><span class="was">Gimenez</span><span class="arrow">→</span><span class="now">Jiménez</span></div></div>
+    <div class="fix"><div><h3 data-es="Lugares en orden" data-en="Places in order">Lugares en orden</h3><p data-es="Una sola forma para cada lugar, con un clic." data-en="One form for every place, in one click.">Una sola forma para cada lugar, con un clic.</p></div>
+      <div class="ba"><span class="was">Ocuituco, Mor.</span><span class="arrow">→</span><span class="now">Ocuituco, Morelos, México</span></div></div>
+  </div>
+</div></section>
+
+<section class="block alt" id="familysearch"><div class="wrap fs">
+  <div>
+    <div class="label">FamilySearch</div>
+    <h2 data-es="Los registros están ahí. <em>StarKin te lleva.</em>" data-en="The records are there. <em>StarKin takes you.</em>">Los registros están ahí. <em>StarKin te lleva.</em></h2>
+  </div>
+  <ul>
+    <li><span class="tick">✓</span><div><b data-es="Búsquedas listas" data-en="Ready-made searches">Búsquedas listas</b><span class="txt" data-es="Nombre, fechas, lugar y padres ya escritos." data-en="Name, dates, place and parents already filled in.">Nombre, fechas, lugar y padres ya escritos.</span></div></li>
+    <li><span class="tick">✓</span><div><b data-es="Tu árbol, enlazado" data-en="Your tree, linked">Tu árbol, enlazado</b><span class="txt" data-es="Cada persona abre su página en FamilySearch." data-en="Each person opens their FamilySearch page.">Cada persona abre su página en FamilySearch.</span></div></li>
+    <li><span class="tick">✓</span><div><b data-es="Lee la letra antigua" data-en="Reads old handwriting">Lee la letra antigua</b><span class="txt" data-es="Toma una foto del acta y StarKin la lee por ti. Tú la revisas antes de guardar." data-en="Take a photo of the record and StarKin reads it for you. You check it before saving.">Toma una foto del acta y StarKin la lee por ti. Tú la revisas antes de guardar.</span></div></li>
+    <li><span class="tick soon">…</span><div><b data-es="Entrar con FamilySearch" data-en="Sign in with FamilySearch">Entrar con FamilySearch</b><span class="txt" data-es="Listo y en revisión con FamilySearch." data-en="Built and in review with FamilySearch.">Listo y en revisión con FamilySearch.</span></div></li>
+  </ul>
+</div></section>
+
+<section class="block" id="precios"><div class="wrap">
+  <div class="label" data-es="Precios" data-en="Pricing">Precios</div>
+  <h2 data-es="Empieza gratis. <em>Crece cuando quieras.</em>" data-en="Start free. <em>Grow when you want.</em>">Empieza gratis. <em>Crece cuando quieras.</em></h2>
+  <div class="plans">
+    <div class="plan">
+      <div class="name" data-es="Gratis" data-en="Free">Gratis</div>
+      <div class="price">$0</div>
+      <ul>
+        <li data-es="Hasta 250 personas" data-en="Up to 250 people">Hasta 250 personas</li>
+        <li data-es="Todas las herramientas" data-en="Every tool">Todas las herramientas</li>
+        <li data-es="Web, Mac y Windows" data-en="Web, Mac and Windows">Web, Mac y Windows</li>
+      </ul>
+      <a class="btn" href="https://starkin.starclyffe.com/app/" data-es="Empieza gratis" data-en="Start free">Empieza gratis</a>
+    </div>
+    <div class="plan plus">
+      <div class="name">StarKin Plus</div>
+      <div class="price"><span data-cfg="priceYear">$39.99</span><small data-cfg="priceNote">USD al año</small></div>
+      <ul>
+        <li data-es="Personas ilimitadas" data-en="Unlimited people">Personas ilimitadas</li>
+        <li data-es="Tu árbol en la nube, en todos tus equipos" data-en="Your tree in the cloud, on all your devices">Tu árbol en la nube, en todos tus equipos</li>
+        <li data-es="Lee actas antiguas: 100 páginas al mes" data-en="Reads old records: 100 pages a month">Lee actas antiguas: 100 páginas al mes</li>
+        <li data-es="Entrar con FamilySearch" data-en="Sign in with FamilySearch">Entrar con FamilySearch</li>
+      </ul>
+      <a class="btn main" href="https://starkin.starclyffe.com/account/#plus" data-es="Prueba 14 días gratis" data-en="Try 14 days free">Prueba 14 días gratis</a>
+      <p class="note" data-es="Un pago al año. Cancela cuando quieras." data-en="One payment a year. Cancel any time.">Un pago al año. Cancela cuando quieras.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="block alt"><div class="wrap">
+  <div class="label" data-es="Preguntas" data-en="Questions">Preguntas</div>
+  <div class="faq">
+    <details><summary data-es="¿Puedo traer mi árbol de RootsMagic?" data-en="Can I bring my RootsMagic tree?">¿Puedo traer mi árbol de RootsMagic?</summary><p data-es="Sí. En RootsMagic: Archivo → Exportar → GEDCOM. En StarKin: Compartir → Importar. Los ID de FamilySearch se conservan." data-en="Yes. In RootsMagic: File → Export → GEDCOM. In StarKin: Share → Import. FamilySearch IDs are kept.">Sí. En RootsMagic: Archivo → Exportar → GEDCOM. En StarKin: Compartir → Importar. Los ID de FamilySearch se conservan.</p></details>
+    <details><summary data-es="¿Dónde se guardan mis datos?" data-en="Where is my data kept?">¿Dónde se guardan mis datos?</summary><p data-es="En Gratis, en tu equipo. Con Plus, también en tu cuenta privada en la nube. Nunca vendemos tus datos." data-en="On Free, on your device. With Plus, also in your private cloud account. We never sell your data.">En Gratis, en tu equipo. Con Plus, también en tu cuenta privada en la nube. Nunca vendemos tus datos.</p></details>
+    <details><summary data-es="¿Y otros países?" data-en="What about other countries?">¿Y otros países?</summary><p data-es="Empezamos por México y Estados Unidos, donde StarKin ya conoce los apellidos, los lugares y los archivos. Después vendrán más países. ¿Quieres el tuyo? Escríbenos a hola@starclyffe.com." data-en="We are starting with Mexico and the USA, where StarKin already knows the surnames, places and archives. More countries will follow. Want yours? Write to hola@starclyffe.com.">Empezamos por México y Estados Unidos, donde StarKin ya conoce los apellidos, los lugares y los archivos. Después vendrán más países. ¿Quieres el tuyo? Escríbenos a hola@starclyffe.com.</p></details>
+    <details><summary data-es="¿Cómo cancelo?" data-en="How do I cancel?">¿Cómo cancelo?</summary><p data-es="Mi cuenta → Administrar pago. Conservas Plus hasta el final del año pagado." data-en="My account → Manage billing. You keep Plus until the end of the paid year.">Mi cuenta → Administrar pago. Conservas Plus hasta el final del año pagado.</p></details>
+  </div>
+</div></section>
+
+<section class="finale"><div class="wrap">
+  <h2 data-es="Tu siguiente ancestro <em>te está esperando.</em>" data-en="Your next ancestor <em>is waiting.</em>">Tu siguiente ancestro <em>te está esperando.</em></h2>
+  <div class="ctas"><a class="btn main" href="https://starkin.starclyffe.com/app/" data-es="Empieza gratis" data-en="Start free">Empieza gratis</a><a class="btn" href="https://starkin.starclyffe.com/download/" data-es="Descargar" data-en="Download">Descargar</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Starclyffe · StarKin</span>
+  <nav><a href="https://www.starclyffe.com/">starclyffe.com</a><a href="https://starkin.starclyffe.com/privacy/" data-es="Privacidad" data-en="Privacy">Privacidad</a><a href="https://starkin.starclyffe.com/terms/" data-es="Términos" data-en="Terms">Términos</a><a id="mail" href="mailto:hola@starclyffe.com">hola@starclyffe.com</a></nav>
+</div></footer>
+
+<script>
+document.addEventListener('starkin:lang', (e) => {
+  const img = document.getElementById('shot');
+  img.src = `/starkin/assets/app-${e.detail}.png`;
+  img.alt = e.detail === 'en' ? 'StarKin: family tree home with research hints' : 'StarKin: inicio del árbol familiar con pistas de investigación';
+  const m = document.getElementById('mail');
+  if (m && window.STARKIN?.supportEmail) { m.href = `mailto:${window.STARKIN.supportEmail}`; m.textContent = window.STARKIN.supportEmail; }
+});
+</script>
+</body>
+</html>

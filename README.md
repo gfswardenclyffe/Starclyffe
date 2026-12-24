@@ -23,6 +23,7 @@ assets/rooster-blueblack.webp
 music/index.html           Starclyffe Music page (live since Dec 10, 2026)
 flowerprince/              The Flower Prince game preview
 financialplanning/         Financial Planning landing page
+starkin/                   StarKin landing page (copy of the StarKin main page; its buttons go to starkin.starclyffe.com)
 ```
 
 Related sites outside this repo:
@@ -41,7 +42,7 @@ Related sites outside this repo:
      - **Music:** (Dec 10) a gas planet stippled from the cluster's star dust: ink dots in slowly turning bands (darker on the shadow side), a fine dotted rim, gold/silver/white sparkles and a breathing gold haze (`buildGas()` / `drawMusicGas()`, drawn live). Small notes made of the same tiny ink squares drift across the face with the bands, sway and shimmer, and dissolve into the gas at the edge (`buildNoteShapes()` / `drawNoteDust()`); faster on hover
      - **Data Analysis:** globe grid, blue data points and a small moon. Links (Dec 10): Open Financial Planning (/financialplanning/), Open Facturita (/facturita/) and Open Taskie (taskie.starclyffe.com, new tab). Extra buttons come from `more:[...]` in `WORLDS`
      - **Sparky Chicken:** the hand-drawn hens walk around the planet. Link: sparkychicken.starclyffe.com (opens a new tab)
-     - **StarKin:** (Dec 24) an engraved planet with Orion (Las Tres Marías) drawn on it in gold four-point stars, Betelgeuse in StarKin terracotta `#B4472B` and Rigel in blue (`kind==='starkin'` in `engravedPlanet`). Status "Launching soon" with no buttons yet; when starkin.starclyffe.com is live, add the two links already written in a comment next to `starkin` in `WORLDS` and `WES`: Visit StarKin and Try StarKin Plus free for 14 days (/account/#plus). Payments happen on the StarKin site, not here
+     - **StarKin:** (Dec 24) an engraved planet with Orion (Las Tres Marías) drawn on it in gold four-point stars, Betelgeuse in StarKin terracotta `#B4472B` and Rigel in blue (`kind==='starkin'` in `engravedPlanet`). Button: Discover StarKin → /starkin/. Status "Launching soon"; when starkin.starclyffe.com is live, add the two links already written in a comment next to `starkin` in `WORLDS` and `WES`: Visit StarKin and Try StarKin Plus free for 14 days (/account/#plus). Payments happen on the StarKin site, not here
    - **On load,** the stars gather into the gold logo. Clicking the logo makes it scatter and re-form.
    - **Scroll** to drift into the cluster. Engraved line-screen clouds slide past like paper layers.
    - **Hover a planet:** it grows and shows its name. **Click a planet:** the camera flies in and the world card opens.
